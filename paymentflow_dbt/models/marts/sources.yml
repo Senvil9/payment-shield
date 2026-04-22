@@ -1,0 +1,45 @@
+
+version: 2
+
+sources:
+  - name: warehouse
+    database: warehouse
+    schema: public
+    tables:
+      - name: fact_transactions
+      - name: fact_settlement_daily
+      - name: dim_date
+      - name: dim_card
+      - name: dim_merchant
+
+models:
+  - name: mart_transactions
+    description: "Flat enriched transaction table for analysts"
+    columns:
+    - name: transaction_id
+      tests:
+        - not_null
+        - unique
+    
+    - name: amount
+      tests:
+        - not_null
+
+    - name: currency
+      tests:
+        - not_null
+        - accepted_values:
+            values: ["USD","GBP","JPY","AUD","CAD","SGD","CHF","INR","NPR","EUR","YUAN","GBP"]
+
+    - name: auth_result
+      tests:
+        - not_null
+        - accepted_values:
+            values: ["APPROVED","DECLINED","TIMEOUT","ERROR","UNKNOWN"]
+
+    - name: mart_settlement
+      description: "Daily settlement report per merchant and currency"
+      columns:
+        - name: merchant_id
+          tests:
+            - not_null           
